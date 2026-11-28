@@ -1,0 +1,21 @@
+name: Build ASTRAL
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir el ZIP
+        run: Expand-Archive ASTRAL.zip -DestinationPath .
+      - name: Preparar
+        working-directory: ASTRAL-PROCESSOR
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Construir plugin
+        working-directory: ASTRAL-PROCESSOR
+        run: cmake --build build --config Release --target AstralProcessor_VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ASTRAL-PROCESSOR-VST3-Windows
+          path: ASTRAL-PROCESSOR/build/AstralProcessor_artefacts/Release/VST3/
