@@ -9,6 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Abrir el ZIP
         run: Expand-Archive ASTRAL.zip -DestinationPath .
+      - name: Arreglo
+        shell: pwsh
+        run: |
+          (Get-Content ASTRAL-PROCESSOR/CMakeLists.txt) -replace 'juce::juce_dsp', 'juce::juce_dsp juce::juce_cryptography' | Set-Content ASTRAL-PROCESSOR/CMakeLists.txt
+          (Get-Content ASTRAL-PROCESSOR/Source/PluginProcessor.h) -replace '#include <juce_dsp/juce_dsp.h>', "#include <juce_dsp/juce_dsp.h>`n#include <juce_cryptography/juce_cryptography.h>" | Set-Content ASTRAL-PROCESSOR/Source/PluginProcessor.h
       - name: Preparar
         working-directory: ASTRAL-PROCESSOR
         run: cmake -B build -G "Visual Studio 17 2022" -A x64
